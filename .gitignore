@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+dist/
+*.tsbuildinfo
+
+# Tauri / Rust build artifacts
+src-tauri/target/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log

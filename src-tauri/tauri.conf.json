@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RAMR",
+  "version": "1.0.0",
+  "identifier": "com.ramr.memory",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "RAMR",
+        "url": "index.html",
+        "width": 1020,
+        "height": 640,
+        "minWidth": 820,
+        "minHeight": 500,
+        "resizable": true,
+        "maximizable": true,
+        "minimizable": true,
+        "decorations": false,
+        "transparent": false,
+        "shadow": true,
+        "center": true,
+        "visible": true
+      },
+      {
+        "label": "widget",
+        "title": "RAMR Widget",
+        "url": "index.html?window=widget",
+        "width": 300,
+        "height": 74,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": false,
+        "visible": true
+      }
+    ],
+    "trayIcon": {
+      "iconPath": "icons/tray.png",
+      "tooltip": "RAMR — Precision Memory Instrument"
+    },
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}

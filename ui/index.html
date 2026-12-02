@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holder RAM Guard v5.0 • MSI Thin A15 B7UCX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #07090E;
+      --card: #0E131D;
+      --pill: #141B29;
+      --border: #1E293B;
+      --cyan: #00E5FF;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --violet: #A855F7;
+      --text: #F1F5F9;
+      --sub: #94A3B8;
+      --dim: #64748B;
+    }
+
+    body {
+      width: 1040px;
+      height: 680px;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.05), transparent 45%),
+                  radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.05), transparent 45%),
+                  var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      height: 54px;
+      padding: 0 20px;
+      background: rgba(14, 19, 29, 0.96);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: move;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .brand-title { font-family: 'Orbitron', sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.9px; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .tabs { display: flex; background: #080B12; border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 3px; }
+    .tab-btn {
+      border: none; background: transparent; color: var(--sub); font-size: 11.5px; font-weight: 600;
+      padding: 6px 14px; border-radius: 7px; cursor: pointer; transition: all 0.14s;
+    }
+    .tab-btn:hover { color: #FFF; }
+    .tab-btn.active { background: var(--pill); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.35); }
+
+    .btn-pill {
+      background: var(--pill); border: 1px solid var(--border); color: var(--text);
+      font-size: 11.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .btn-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .win-btns { display: flex; align-items: center; gap: 4px; margin-left: 6px; }
+    .win-btn {
+      width: 28px; height: 28px; border: none; background: transparent; color: var(--sub);
+      border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .win-btn:hover { background: var(--pill); color: #FFF; }
+    .win-btn.close:hover { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+
+    /* MAIN CONTENT */
+    .main-pad { flex: 1; padding: 20px; overflow: hidden; display: flex; flex-direction: column; }
+    .view { display: none; height: 100%; }
+    .view.active { display: grid; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; display: flex; flex-direction: column;
+    }
+
+    .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card-title { font-family: 'Orbitron', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.9px; color: #E2E8F0; display: flex; align-items: center; gap: 8px; }
+    .dot-accent { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* OVERVIEW 2-COLUMN LAYOUT */
+    .overview-grid {
+      grid-template-columns: 0.95fr 1.15fr;
+      grid-template-rows: 0.88fr 1.12fr;
+      gap: 16px;
+      height: 100%;
+    }
+    .left-hero { grid-row: 1 / span 2; justify-content: space-between; }
+
+    /* RING GAUGE WITH PROMINENT % */
+    .ring-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
+    .ring-svg { width: 220px; height: 220px; }
+    .ring-center { position: absolute; text-align: center; }
+    .ring-pct { font-family: 'Orbitron', sans-serif; font-size: 46px; font-weight: 800; color: #FFF; line-height: 1; }
+    .ring-pct span { font-size: 20px; color: var(--cyan); }
+    .ring-used { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #E2E8F0; margin-top: 6px; }
+    .ring-free { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; color: var(--emerald); margin-top: 2px; }
+
+    /* 4-SEGMENT BAR */
+    .bar-wrap { margin: 8px 0 12px 0; }
+    .bar-track {
+      height: 12px; background: #07090E; border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden; display: flex; padding: 1.5px; gap: 2px;
+    }
+    .seg { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .seg-act { background: var(--cyan); }
+    .seg-sb { background: var(--violet); }
+    .seg-free { background: var(--emerald); opacity: 0.75; }
+    .seg-rsv { background: #475569; width: 5.3%; }
+
+    .bar-legend {
+      display: flex; justify-content: space-between; margin-top: 7px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub);
+    }
+
+    /* THRESHOLD & COOLDOWN */
+    .ctrl-box {
+      background: #090C13; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;
+    }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stepper { display: flex; align-items: center; gap: 5px; }
+    .step-btn {
+      background: var(--pill); border: 1px solid var(--border); color: var(--text);
+      border-radius: 7px; padding: 5px 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-weight: 700; cursor: pointer; transition: all 0.12s;
+    }
+    .step-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .trig-val { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: var(--cyan); min-width: 102px; text-align: center; }
+
+    .cd-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cd-pill {
+      background: var(--pill); border: 1px solid var(--border); color: var(--sub);
+      border-radius: 7px; padding: 5px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .cd-pill.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.14); }
+
+    /* DEEP PURGE CTA */
+    .purge-cta {
+      width: 100%; border: 1.5px solid rgba(16, 185, 129, 0.85); border-radius: 12px;
+      padding: 14px 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(0, 229, 255, 0.15));
+      color: #FFF; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: 0.8px; cursor: pointer; text-align: center; transition: all 0.15s;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.2);
+    }
+    .purge-cta:hover { transform: translateY(-1px); border-color: var(--cyan); box-shadow: 0 0 32px rgba(16, 185, 129, 0.35); }
+    .purge-banner {
+      margin-top: 9px; text-align: center; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 600; color: #A7F3D0; min-height: 16px;
+    }
+
+    /* COOLING CARD */
+    .cool-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .metric-tile {
+      background: var(--pill); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; text-align: center;
+    }
+    .mt-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
+    .mt-val { font-family: 'Orbitron', sans-serif; font-size: 21px; font-weight: 800; margin-top: 3px; }
+
+    .fan-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .fan-pill {
+      background: var(--pill); border: 1px solid var(--border); color: var(--sub);
+      border-radius: 9px; padding: 9px 6px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.14s;
+    }
+    .fan-pill:hover { color: #FFF; border-color: #384966; }
+    .fan-pill.active { border-color: var(--cyan); color: #FFF; background: rgba(0, 229, 255, 0.16); }
+    .fan-pill.active-cb { border-color: var(--amber); color: #FEF3C7; background: rgba(245, 158, 11, 0.22); }
+
+    .boost-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #090C13; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    }
+
+    /* TOP RAM APPS LIST */
+    .apps-list { display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; }
+    .app-row {
+      background: var(--pill); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .app-row.shielded { border-color: rgba(16, 185, 129, 0.4); }
+    .app-info { min-width: 0; flex: 1; }
+    .app-name { font-size: 12.5px; font-weight: 600; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-sub { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--cyan); font-weight: 600; margin-top: 2px; }
+    .app-acts { display: flex; gap: 6px; flex-shrink: 0; }
+    .act-btn {
+      background: #0B0F17; border: 1px solid var(--border); color: var(--sub);
+      border-radius: 7px; padding: 5px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      font-weight: 600; cursor: pointer; transition: all 0.12s;
+    }
+    .act-btn:hover:not(:disabled) { border-color: var(--cyan); color: #FFF; }
+    .act-btn.on { border-color: var(--emerald); color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+    .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ADVANCED INSPECTOR */
+    .adv-grid {
+      grid-template-columns: 1.05fr 1fr;
+      grid-template-rows: 145px 150px 1fr;
+      gap: 14px;
+      height: 100%;
+    }
+    .osc-svg { width: 100%; height: 82px; background: #080B12; border: 1px solid var(--border); border-radius: 8px; }
+    .pools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow-y: auto; }
+    .pool-row {
+      background: var(--pill); border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; font-size: 10.5px;
+    }
+    .pool-row.on { border-color: rgba(168, 85, 247, 0.55); }
+    .curve-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .curve-pt { background: var(--pill); border: 1px solid var(--border); border-radius: 9px; padding: 7px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+    .boost-tags { display: flex; flex-wrap: wrap; gap: 5px; max-height: 48px; overflow-y: auto; margin-top: 6px; }
+    .btag {
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.45); color: #FDE68A;
+      border-radius: 999px; padding: 3px 9px; font-family: 'JetBrains Mono', monospace; font-size: 10px; cursor: pointer;
+    }
+    .proc-card { grid-column: 1 / span 2; min-height: 0; }
+    .input-dark {
+      background: #080B12; border: 1px solid var(--border); border-radius: 7px; color: #F8FAFC;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 5px 10px; outline: none;
+    }
+    .input-dark:focus { border-color: var(--cyan); }
+    .proc-wrap { flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: #080B12; }
+    table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+    th { position: sticky; top: 0; background: #111723; color: var(--sub); text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    td { padding: 5px 10px; border-bottom: 1px solid rgba(30, 41, 59, 0.5); }
+    tr:hover td { background: rgba(20, 27, 41, 0.75); }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #080B12; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP BAR -->
+    <div data-tauri-drag-region class="topbar">
+      <div class="brand" data-tauri-drag-region>
+        <div class="brand-dot"></div>
+        <div class="brand-title">HOLDER RAM GUARD v5.0 • MSI THIN A15 B7UCX</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="tabs">
+          <button id="tab-overview" class="tab-btn active">Overview</button>
+          <button id="tab-adv" class="tab-btn">Advanced Inspector</button>
+        </div>
+        <button id="btn-float-widget" class="btn-pill">Floating Widget</button>
+        <div class="win-btns">
+          <button id="btn-min" class="win-btn" title="Minimize">
+            <svg width="11" height="2" viewBox="0 0 11 2"><rect width="11" height="2" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-pop" class="win-btn" title="Toggle Floating Widget">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="1" width="8" height="8" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button id="btn-close" class="win-btn close" title="Hide to System Tray">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-pad">
+      <!-- OVERVIEW TAB -->
+      <div id="view-overview" class="view overview-grid active">
+        <!-- LEFT COLUMN: DDR5 MEMORY & DEEP PURGE -->
+        <div class="card left-hero">
+          <div class="card-head">
+            <div class="card-title"><span class="dot-accent" style="background:var(--cyan);"></span>DDR5 MEMORY & DEEP PURGE</div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sub);">813 MB AMD iGPU Reserved</span>
+          </div>
+
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 220 220">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop id="rg-1" offset="0%" stop-color="#00E5FF"/>
+                  <stop id="rg-2" offset="100%" stop-color="#10B981"/>
+                </linearGradient>
+              </defs>
+              <circle cx="110" cy="110" r="92" fill="none" stroke="#141B29" stroke-width="14"/>
+              <circle cx="110" cy="110" r="76" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="4 6"/>
+              <circle id="ov-ring-arc" cx="110" cy="110" r="92" fill="none" stroke="url(#ringGrad)" stroke-width="14" stroke-linecap="round"
+                      stroke-dasharray="578.0" stroke-dashoffset="289" transform="rotate(-90 110 110)" style="transition:stroke-dashoffset 0.25s ease;"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct"><span id="ov-pct" style="font-size:46px;color:#FFF;">--</span><span>%</span></div>
+              <div id="ov-used-gb" class="ring-used">-- / 15.2 GB Used</div>
+              <div id="ov-free-gb" class="ring-free">-- GB Free Headroom</div>
+            </div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-track">
+              <div id="seg-act" class="seg seg-act" style="width:40%;"></div>
+              <div id="seg-sb" class="seg seg-sb" style="width:20%;"></div>
+              <div id="seg-free" class="seg seg-free" style="width:34.7%;"></div>
+              <div class="seg seg-rsv"></div>
+            </div>
+            <div class="bar-legend">
+              <span><span style="color:var(--cyan);">■</span> Active</span>
+              <span><span style="color:var(--violet);">■</span> Standby</span>
+              <span><span style="color:var(--emerald);">■</span> Free</span>
+              <span><span style="color:#64748B;">■</span> iGPU Rsv</span>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-row">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--sub);">AUTO-PURGE TRIGGER</span>
+              <button id="btn-guard-arm" class="step-btn" style="color:var(--emerald);border-color:var(--emerald);">ARMED</button>
+            </div>
+            <div class="ctrl-row">
+              <button data-step="-0.5" class="step-btn">−0.5</button>
+              <button data-step="-0.1" class="step-btn">−0.1</button>
+              <div id="ov-trig-val" class="trig-val">8.0 GB (53%)</div>
+              <button data-step="0.1" class="step-btn">+0.1</button>
+              <button data-step="0.5" class="step-btn">+0.5</button>
+            </div>
+            <div class="cd-pills">
+              <button data-cd="30" class="cd-pill">30s</button>
+              <button data-cd="60" class="cd-pill active">1m</button>
+              <button data-cd="180" class="cd-pill">3m</button>
+              <button data-cd="300" class="cd-pill">5m</button>
+            </div>
+          </div>
+
+          <div>
+            <button id="btn-deep-purge" class="purge-cta">PURGE RAM NOW (DEEP CLEAN)</button>
+            <div id="ov-purge-banner" class="purge-banner">Ready • Safe multi-stage standby + working-set purge</div>
+          </div>
+        </div>
+
+        <!-- RIGHT TOP: MSI COOLING & FAN CONTROL -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot-accent" style="background:var(--amber);"></span>MSI COOLING & FAN CONTROL</div>
+            <span id="ov-ec-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--emerald);">MSI WMI / EC (Zero Brightness Change)</span>
+          </div>
+
+          <div class="cool-metrics">
+            <div class="metric-tile">
+              <div class="mt-lbl">CPU (RYZEN 5)</div>
+              <div id="ov-cpu-temp" class="mt-val" style="color:var(--cyan);">--°C</div>
+            </div>
+            <div class="metric-tile">
+              <div class="mt-lbl">GPU (RTX 2050)</div>
+              <div id="ov-gpu-temp" class="mt-val" style="color:var(--amber);">--°C</div>
+            </div>
+            <div class="metric-tile">
+              <div class="mt-lbl">PHYSICAL FAN</div>
+              <div id="ov-fan-rpm" class="mt-val" style="color:#FFF;">--</div>
+            </div>
+          </div>
+
+          <div class="fan-modes">
+            <button data-fan="Auto EC" class="fan-pill active">Auto EC</button>
+            <button data-fan="Cooler Boost" class="fan-pill">Cooler Boost (Max Fan)</button>
+            <button data-fan="Custom Curve" class="fan-pill">Custom Curve</button>
+          </div>
+
+          <div class="boost-strip">
+            <div class="stepper">
+              <button id="btn-tb-tog" class="step-btn" style="color:var(--emerald);border-color:var(--emerald);">Auto-Boost: ON</button>
+              <button id="btn-tb-dn" class="step-btn">−</button>
+              <span id="ov-tb-temp" style="color:var(--amber);font-weight:700;min-width:34px;text-align:center;">75°C</span>
+              <button id="btn-tb-up" class="step-btn">+</button>
+            </div>
+            <button id="btn-boost-app-nav" class="step-btn" style="color:var(--cyan);">+ Boost on App Launch</button>
+          </div>
+        </div>
+
+        <!-- RIGHT BOTTOM: LIVE TOP RAM APPS & SHIELD -->
+        <div class="card" style="min-height:0;">
+          <div class="card-head">
+            <div class="card-title"><span class="dot-accent" style="background:var(--emerald);"></span>LIVE TOP RAM APPS & SHIELD</div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sub);">Real Grouped Processes • Chrome Unshielded</span>
+          </div>
+          <div id="ov-top-apps" class="apps-list"></div>
+        </div>
+      </div>
+
+      <!-- ADVANCED INSPECTOR TAB -->
+      <div id="view-adv" class="view adv-grid">
+        <!-- 60s GRAPH -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title"><span class="dot-accent" style="background:var(--cyan);"></span>60s RAM % & THERMAL GRAPH</div>
+            <span id="adv-osc-lbl" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan);">-- GHz • --% CPU</span>
+          </div>
+          <svg class="osc-svg" viewBox="0 0 460 82" preserveAspectRatio="none">
+            <line id="osc-thresh" x1="0" y1="40" x2="460" y2="40" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 4"/>
+            <polyline id="osc-ram" fill="none" stroke="#00E5FF" stroke-width="2" points="0,42 460,42"/>
+            <polyline id="osc-cpu" fill="none" stroke="#10B981" stroke-width="1.5" points="0,68 460,68"/>
+          </svg>
+        </div>
+
+        <!-- 7 KERNEL POOLS -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title"><span class="dot-accent" style="background:var(--violet);"></span>7 KERNEL MEMORY POOLS</div>
+            <button id="btn-adv-purge-sel" class="step-btn" style="color:var(--violet);border-color:var(--violet);">Purge Selected</button>
+          </div>
+          <div id="adv-pools" class="pools-grid"></div>
+        </div>
+
+        <!-- CUSTOM FAN CURVE -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title"><span class="dot-accent" style="background:var(--amber);"></span>CUSTOM FAN CURVE (EC 0x72–0x75)</div>
+          </div>
+          <div id="adv-curve" class="curve-4"></div>
+        </div>
+
+        <!-- PROCESS BOOST RULES -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div class="card-title"><span class="dot-accent" style="background:var(--amber);"></span>AUTO-BOOST ON APP LAUNCH</div>
+            <div style="display:flex;gap:4px;">
+              <input id="inp-boost-exe" class="input-dark" placeholder="e.g. game.exe" style="width:120px;padding:4px 8px;font-size:10px;"/>
+              <button id="btn-add-boost" class="step-btn" style="color:var(--amber);border-color:var(--amber);">+ Add</button>
+            </div>
+          </div>
+          <div id="adv-boost-list" class="boost-tags"></div>
+        </div>
+
+        <!-- FULL PROCESS MANAGER -->
+        <div class="card proc-card" style="padding:12px 14px;">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div class="card-title"><span class="dot-accent" style="background:var(--emerald);"></span>WINDOWS PROCESS MANAGER & SHIELD</div>
+            <div style="display:flex;gap:8px;">
+              <input id="proc-search" class="input-dark" placeholder="Filter process / PID..." style="width:170px;"/>
+              <input id="inp-shield-exe" class="input-dark" placeholder="Add .exe shield..." style="width:145px;"/>
+              <button id="btn-add-shield" class="step-btn" style="color:var(--emerald);border-color:var(--emerald);">+ Shield</button>
+            </div>
+          </div>
+          <div class="proc-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="pid">PID</th>
+                  <th data-sort="name">Process Name</th>
+                  <th data-sort="working_set_mb">Working Set</th>
+                  <th data-sort="private_bytes_mb">Private</th>
+                  <th data-sort="priority">Priority</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="proc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+    const winApi = window.__TAURI__.window || window.__TAURI__.webviewWindow;
+    const appWindow = winApi.getCurrentWindow ? winApi.getCurrentWindow() : winApi.getCurrentWebviewWindow();
+
+    document.querySelector('.topbar').addEventListener('mousedown', (e) => {
+      if (!e.target.closest('button, input, a, .tabs')) {
+        appWindow.startDragging().catch(() => {});
+      }
+    });
+
+    let latest = null;
+    let activeTab = 'overview';
+    let procs = [];
+    let sortKey = 'working_set_mb';
+    let sortDesc = true;
+    const ramHist = new Array(60).fill(50);
+    const cpuHist = new Array(60).fill(15);
+
+    const POOLS = [
+      { key: 'standby_list', label: 'Standby List', mbKey: 'standby_list_mb' },
+      { key: 'standby_low_pri', label: 'Low-Pri Standby', mbKey: 'standby_low_pri_mb' },
+      { key: 'unshielded_ws', label: 'Unshielded WS', mbKey: 'unshielded_ws_mb' },
+      { key: 'system_file_cache', label: 'System File Cache', mbKey: 'system_file_cache_mb' },
+      { key: 'modified_list', label: 'Modified List', mbKey: 'modified_list_mb' },
+      { key: 'combined_list', label: 'Combined List', mbKey: 'combined_list_mb' },
+      { key: 'registry_hive', label: 'Kernel / Registry', mbKey: 'registry_hive_mb' },
+    ];
+
+    function setTab(t) {
+      activeTab = t;
+      document.getElementById('tab-overview').classList.toggle('active', t === 'overview');
+      document.getElementById('tab-adv').classList.toggle('active', t === 'adv');
+      document.getElementById('view-overview').classList.toggle('active', t === 'overview');
+      document.getElementById('view-adv').classList.toggle('active', t === 'adv');
+      refreshLists();
+    }
+    document.getElementById('tab-overview').addEventListener('click', () => setTab('overview'));
+    document.getElementById('tab-adv').addEventListener('click', () => setTab('adv'));
+    document.getElementById('btn-boost-app-nav').addEventListener('click', () => setTab('adv'));
+
+    document.getElementById('btn-float-widget').addEventListener('click', () => invoke('toggle_widget_window'));
+    document.getElementById('btn-pop').addEventListener('click', () => invoke('toggle_widget_window'));
+    document.getElementById('btn-min').addEventListener('click', () => appWindow.minimize());
+    document.getElementById('btn-close').addEventListener('click', () => invoke('hide_to_tray'));
+
+    function fmtMem(mb) {
+      return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${Math.round(mb)} MB`;
+    }
+
+    function renderFrame(f) {
+      if (!f) return;
+      latest = f;
+      const m = f.memory;
+      const th = f.thermals;
+
+      document.getElementById('ov-pct').textContent = m.used_pct;
+      document.getElementById('ov-used-gb').textContent = `${m.used_gb.toFixed(1)} / ${m.total_usable_gb.toFixed(1)} GB Used`;
+      document.getElementById('ov-free-gb').textContent = `${m.available_gb.toFixed(1)} GB Free Headroom`;
+
+      const frac = Math.min(Math.max(m.used_gb / m.total_usable_gb, 0.03), 0.99);
+      document.getElementById('ov-ring-arc').setAttribute('stroke-dashoffset', (578.0 * (1 - frac)).toFixed(1));
+
+      const activeOnly = Math.max(0.5, m.used_gb - m.modified_gb);
+      const actW = ((activeOnly / 16.0) * 100).toFixed(1);
+      const sbW = ((m.standby_gb / 16.0) * 100).toFixed(1);
+      const freeW = Math.max(2, (100 - 5.3 - parseFloat(actW) - parseFloat(sbW))).toFixed(1);
+      document.getElementById('seg-act').style.width = `${actW}%`;
+      document.getElementById('seg-sb').style.width = `${sbW}%`;
+      document.getElementById('seg-free').style.width = `${freeW}%`;
+
+      const trigPct = Math.round((f.trigger_gb / m.total_usable_gb) * 100);
+      document.getElementById('ov-trig-val').textContent = `${f.trigger_gb.toFixed(1)} GB (${trigPct}%)`;
+      document.getElementById('btn-guard-arm').textContent = f.auto_purge_enabled ? 'ARMED' : 'PAUSED';
+      document.getElementById('btn-guard-arm').style.color = f.auto_purge_enabled ? '#10B981' : '#64748B';
+
+      document.querySelectorAll('[data-cd]').forEach(b => {
+        b.classList.toggle('active', parseInt(b.getAttribute('data-cd'), 10) === f.cooldown_seconds);
+      });
+
+      if (f.last_purge) {
+        const lp = f.last_purge;
+        const freedStr = lp.reclaimed_mb >= 1024 ? `${(lp.reclaimed_mb / 1024).toFixed(2)} GB` : `${lp.reclaimed_mb} MB`;
+        document.getElementById('ov-purge-banner').textContent =
+          `Last Purge: Freed ${freedStr} • Usage dropped ${lp.before_used_pct}% → ${lp.after_used_pct}%`;
+      }
+
+      // Cooling
+      document.getElementById('ov-cpu-temp').textContent = `${Math.round(th.cpu_temp_c)}°C`;
+      document.getElementById('ov-gpu-temp').textContent = `${Math.round(th.gpu_temp_c)}°C`;
+      document.getElementById('ov-fan-rpm').textContent = th.fan_rpm ? `${th.fan_rpm} RPM` : (th.cooler_boost_active ? 'MAX BOOST' : 'AUTO EC');
+      document.getElementById('ov-ec-status').textContent = th.ec_connected
+        ? 'MSI_ACPI WMI Live (Zero Brightness Change)'
+        : 'MSI EC Bridge (Zero Brightness Change)';
+
+      document.querySelectorAll('[data-fan]').forEach(b => {
+        const mode = b.getAttribute('data-fan');
+        b.classList.toggle('active', mode === th.fan_mode && !th.cooler_boost_active);
+        b.classList.toggle('active-cb', mode === 'Cooler Boost' && th.cooler_boost_active);
+      });
+
+      document.getElementById('btn-tb-tog').textContent = `Auto-Boost: ${f.temp_boost_enabled ? 'ON' : 'OFF'}`;
+      document.getElementById('ov-tb-temp').textContent = `${Math.round(f.temp_boost_threshold_c)}°C`;
+
+      // Advanced Graph
+      ramHist.push(m.used_pct);
+      if (ramHist.length > 60) ramHist.shift();
+      cpuHist.push(th.cpu_usage_pct);
+      if (cpuHist.length > 60) cpuHist.shift();
+      document.getElementById('adv-osc-lbl').textContent = `${th.cpu_freq_ghz.toFixed(2)} GHz • ${th.cpu_usage_pct.toFixed(1)}% CPU • ${th.nvme_io_mb_s.toFixed(1)} MB/s NVMe`;
+      const pts = (arr) => arr.map((v, i) => `${(i / 59) * 460},${78 - (v / 100) * 70}`).join(' ');
+      document.getElementById('osc-ram').setAttribute('points', pts(ramHist));
+      document.getElementById('osc-cpu').setAttribute('points', pts(cpuHist));
+      const ty = 78 - ((f.trigger_gb / m.total_usable_gb) * 70);
+      document.getElementById('osc-thresh').setAttribute('y1', ty.toFixed(1));
+      document.getElementById('osc-thresh').setAttribute('y2', ty.toFixed(1));
+
+      renderPools(f.pool_config, m.pools);
+      renderCurve(f.custom_curve);
+      renderBoostList(f.boost_processes);
+    }
+
+    async function refreshLists() {
+      try {
+        const topApps = await invoke('get_top_apps');
+        const listEl = document.getElementById('ov-top-apps');
+        listEl.innerHTML = topApps.slice(0, 5).map(a => `
+          <div class="app-row ${a.shielded ? 'shielded' : ''}">
+            <div class="app-info">
+              <div class="app-name">${a.display_name}</div>
+              <div class="app-sub">${fmtMem(a.working_set_mb)} Working Set • ${fmtMem(a.private_bytes_mb)} Private</div>
+            </div>
+            <div class="app-acts">
+              <button class="act-btn ${a.shielded ? 'on' : ''}" data-ash="${a.exe_name}" data-on="${a.shielded}" ${a.core_os ? 'disabled' : ''}>
+                ${a.shielded ? '🔒 Shielded' : 'Shield'}
+              </button>
+              <button class="act-btn" data-atrim="${a.exe_name}" ${a.shielded ? 'disabled' : ''}>Trim Now</button>
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('[data-ash]').forEach(b => b.addEventListener('click', async () => {
+          await invoke('toggle_shield_item', { item: b.getAttribute('data-ash'), add: b.getAttribute('data-on') !== 'true' });
+          await refreshLists();
+        }));
+        listEl.querySelectorAll('[data-atrim]').forEach(b => b.addEventListener('click', async () => {
+          b.textContent = 'Trimming...';
+          await invoke('trim_app_group', { exeName: b.getAttribute('data-atrim') });
+          renderFrame(await invoke('get_telemetry'));
+          await refreshLists();
+        }));
+
+        if (activeTab === 'adv') {
+          procs = await invoke('get_processes');
+          renderProcTable();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function renderPools(cfg, pools) {
+      const el = document.getElementById('adv-pools');
+      el.innerHTML = POOLS.map(p => {
+        const on = !!cfg[p.key];
+        const mb = Math.round(pools[p.mbKey] || 0);
+        return `
+          <div class="pool-row ${on ? 'on' : ''}">
+            <span style="cursor:pointer;" data-pt="${p.key}" data-on="${on}">${on ? '☑' : '☐'} ${p.label} <strong style="color:var(--cyan);">${mb}M</strong></span>
+            <button class="act-btn" style="padding:2px 6px;" data-pf="${p.key}">Flush</button>
+          </div>
+        `;
+      }).join('');
+      el.querySelectorAll('[data-pt]').forEach(x => x.addEventListener('click', async () => {
+        await invoke('toggle_pool', { pool: x.getAttribute('data-pt'), active: x.getAttribute('data-on') !== 'true' });
+        renderFrame(await invoke('get_telemetry'));
+      }));
+      el.querySelectorAll('[data-pf]').forEach(b => b.addEventListener('click', async () => {
+        await invoke('flush_single_pool', { poolKey: b.getAttribute('data-pf') });
+        renderFrame(await invoke('get_telemetry'));
+      }));
+    }
+
+    function renderCurve(curve) {
+      const t = ['50°C', '65°C', '75°C', '85°C'];
+      const el = document.getElementById('adv-curve');
+      el.innerHTML = (curve || [38, 56, 78, 100]).map((v, i) => `
+        <div class="curve-pt">
+          <div style="font-size:9.5px;color:var(--sub);">${t[i]}</div>
+          <div style="font-size:14px;font-weight:700;color:var(--amber);margin:3px 0;">${v}%</div>
+          <div style="display:flex;justify-content:center;gap:4px;">
+            <button class="step-btn" style="padding:2px 6px;" data-ci="${i}" data-cd="-5">−</button>
+            <button class="step-btn" style="padding:2px 6px;" data-ci="${i}" data-cd="5">+</button>
+          </div>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-ci]').forEach(b => b.addEventListener('click', async () => {
+        if (!latest) return;
+        const next = [...latest.custom_curve];
+        const i = parseInt(b.getAttribute('data-ci'), 10);
+        next[i] = Math.min(100, Math.max(30, next[i] + parseInt(b.getAttribute('data-cd'), 10)));
+        await invoke('set_custom_curve', { curve: next });
+        renderFrame(await invoke('get_telemetry'));
+      }));
+    }
+
+    function renderBoostList(list) {
+      const el = document.getElementById('adv-boost-list');
+      el.innerHTML = (list || []).map(x => `<span class="btag" data-rmb="${x}">${x} ×</span>`).join('');
+      el.querySelectorAll('[data-rmb]').forEach(b => b.addEventListener('click', async () => {
+        await invoke('toggle_boost_process', { item: b.getAttribute('data-rmb'), add: false });
+        renderFrame(await invoke('get_telemetry'));
+      }));
+    }
+
+    function renderProcTable() {
+      const q = document.getElementById('proc-search').value.trim().toLowerCase();
+      const rows = procs
+        .filter(p => !q || p.name.toLowerCase().includes(q) || String(p.pid).includes(q))
+        .sort((a, b) => {
+          const va = a[sortKey], vb = b[sortKey];
+          if (typeof va === 'string') return sortDesc ? vb.localeCompare(va) : va.localeCompare(vb);
+          return sortDesc ? vb - va : va - vb;
+        })
+        .slice(0, 70);
+
+      const tbody = document.getElementById('proc-tbody');
+      tbody.innerHTML = rows.map(p => `
+        <tr>
+          <td style="color:var(--dim);">${p.pid}</td>
+          <td style="font-weight:600;color:${p.shielded ? '#A7F3D0' : '#F1F5F9'};">${p.name}</td>
+          <td style="color:var(--cyan);">${p.working_set_mb.toFixed(1)} MB</td>
+          <td>${p.private_bytes_mb.toFixed(1)} MB</td>
+          <td style="color:var(--sub);">${p.priority}</td>
+          <td style="display:flex;gap:4px;">
+            <button class="act-btn ${p.shielded ? 'on' : ''}" style="padding:2px 6px;" data-ps="${p.name}" data-on="${p.shielded}" ${p.core_os ? 'disabled' : ''}>${p.shielded ? '🔒 Shielded' : 'Shield'}</button>
+            <button class="act-btn" style="padding:2px 6px;" data-pt="${p.pid}" ${p.shielded ? 'disabled' : ''}>Trim</button>
+            <button class="act-btn" style="padding:2px 6px;color:#FCA5A5;" data-pe="${p.pid}" ${p.shielded ? 'disabled' : ''}>End</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-ps]').forEach(b => b.addEventListener('click', async () => {
+        await invoke('toggle_shield_item', { item: b.getAttribute('data-ps'), add: b.getAttribute('data-on') !== 'true' });
+        await refreshLists();
+      }));
+      tbody.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', async () => {
+        await invoke('trim_process', { pid: parseInt(b.getAttribute('data-pt'), 10) }).catch(() => {});
+        await refreshLists();
+      }));
+      tbody.querySelectorAll('[data-pe]').forEach(b => b.addEventListener('click', async () => {
+        await invoke('end_process', { pid: parseInt(b.getAttribute('data-pe'), 10) }).catch(() => {});
+        await refreshLists();
+      }));
+    }
+
+    // Wire Actions
+    async function runDeepPurge() {
+      const btn = document.getElementById('btn-deep-purge');
+      btn.textContent = 'PURGING WORKING SETS & STANDBY CACHE...';
+      btn.style.opacity = '0.7';
+      try {
+        await invoke('purge_memory', { options: latest ? latest.pool_config : null });
+        renderFrame(await invoke('get_telemetry'));
+        await refreshLists();
+      } finally {
+        btn.textContent = 'PURGE RAM NOW (DEEP CLEAN)';
+        btn.style.opacity = '1';
+      }
+    }
+    document.getElementById('btn-deep-purge').addEventListener('click', runDeepPurge);
+    document.getElementById('btn-adv-purge-sel').addEventListener('click', runDeepPurge);
+
+    document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', async () => {
+      if (!latest) return;
+      await invoke('set_trigger_gb', { trigger: latest.trigger_gb + parseFloat(b.getAttribute('data-step')) });
+      renderFrame(await invoke('get_telemetry'));
+    }));
+    document.querySelectorAll('[data-cd]').forEach(b => b.addEventListener('click', async () => {
+      await invoke('set_cooldown_seconds', { seconds: parseInt(b.getAttribute('data-cd'), 10) });
+      renderFrame(await invoke('get_telemetry'));
+    }));
+    document.getElementById('btn-guard-arm').addEventListener('click', async () => {
+      if (!latest) return;
+      await invoke('toggle_auto_purge', { enabled: !latest.auto_purge_enabled });
+      renderFrame(await invoke('get_telemetry'));
+    });
+
+    document.querySelectorAll('[data-fan]').forEach(b => b.addEventListener('click', async () => {
+      await invoke('set_fan_mode', { mode: b.getAttribute('data-fan') });
+      renderFrame(await invoke('get_telemetry'));
+    }));
+    document.getElementById('btn-tb-tog').addEventListener('click', async () => {
+      if (!latest) return;
+      await invoke('set_temp_boost_rule', { enabled: !latest.temp_boost_enabled, thresholdC: latest.temp_boost_threshold_c });
+      renderFrame(await invoke('get_telemetry'));
+    });
+    document.getElementById('btn-tb-dn').addEventListener('click', async () => {
+      if (!latest) return;
+      await invoke('set_temp_boost_rule', { enabled: latest.temp_boost_enabled, thresholdC: latest.temp_boost_threshold_c - 1 });
+      renderFrame(await invoke('get_telemetry'));
+    });
+    document.getElementById('btn-tb-up').addEventListener('click', async () => {
+      if (!latest) return;
+      await invoke('set_temp_boost_rule', { enabled: latest.temp_boost_enabled, thresholdC: latest.temp_boost_threshold_c + 1 });
+      renderFrame(await invoke('get_telemetry'));
+    });
+
+    document.getElementById('btn-add-boost').addEventListener('click', async () => {
+      const inp = document.getElementById('inp-boost-exe');
+      if (!inp.value.trim()) return;
+      await invoke('toggle_boost_process', { item: inp.value.trim(), add: true });
+      inp.value = '';
+      renderFrame(await invoke('get_telemetry'));
+    });
+    document.getElementById('btn-add-shield').addEventListener('click', async () => {
+      const inp = document.getElementById('inp-shield-exe');
+      if (!inp.value.trim()) return;
+      await invoke('toggle_shield_item', { item: inp.value.trim(), add: true });
+      inp.value = '';
+      await refreshLists();
+    });
+    document.getElementById('proc-search').addEventListener('input', renderProcTable);
+    document.querySelectorAll('th[data-sort]').forEach(th => th.addEventListener('click', () => {
+      const k = th.getAttribute('data-sort');
+      if (sortKey === k) sortDesc = !sortDesc; else { sortKey = k; sortDesc = true; }
+      renderProcTable();
+    }));
+
+    listen('telemetry-frame', (e) => renderFrame(e.payload));
+    invoke('get_telemetry').then(renderFrame).catch(console.error);
+    refreshLists();
+    setInterval(() => {
+      if (!document.hidden) refreshLists();
+    }, 2000);
+  </script>
+</body>
+</html>

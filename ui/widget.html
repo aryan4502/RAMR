@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAM Guard Widget v5.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 250px; height: 340px; background: transparent; color: #F1F5F9;
+      font-family: 'Inter', sans-serif; overflow: hidden; user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .widget-card {
+      width: 100%; height: 100%; background: #07090E; border: 1.5px solid #1E293B;
+      border-radius: 16px; padding: 12px; display: flex; flex-direction: column;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .w-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; border-bottom: 1px solid #1E293B; cursor: move;
+    }
+    .w-brand { display: flex; align-items: center; gap: 6px; font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; }
+    .w-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; box-shadow: 0 0 8px #10B981; }
+    .w-btns { display: flex; gap: 3px; }
+    .w-icon-btn {
+      width: 20px; height: 20px; border: none; background: transparent; color: #94A3B8;
+      border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .w-icon-btn:hover { background: #141B29; color: #FFF; }
+    .w-icon-btn.close:hover { color: #F87171; }
+
+    .w-reactor { display: flex; flex-direction: column; align-items: center; margin: 10px 0 6px 0; }
+    .w-pct { font-family: 'Orbitron', sans-serif; font-size: 36px; font-weight: 800; color: #FFF; line-height: 1; }
+    .w-pct span { font-size: 16px; color: #00E5FF; }
+    .w-used { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #E2E8F0; font-weight: 700; margin-top: 4px; }
+    .w-free { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #10B981; font-weight: 700; margin-top: 2px; }
+
+    .w-bar {
+      width: 100%; height: 7px; background: #0E131D; border: 1px solid #1E293B;
+      border-radius: 999px; overflow: hidden; display: flex; padding: 1px; gap: 1.5px; margin: 6px 0 9px 0;
+    }
+    .w-seg-a { background: #00E5FF; border-radius: 999px; transition: width 0.22s ease; }
+    .w-seg-s { background: #A855F7; border-radius: 999px; transition: width 0.22s ease; }
+
+    .w-therm-line {
+      background: #0E131D; border: 1px solid #1E293B; border-radius: 9px; padding: 7px 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    }
+
+    .w-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .w-cb-btn {
+      background: #141B29; border: 1px solid #1E293B; color: #94A3B8; border-radius: 8px;
+      padding: 6px 4px; font-family: 'Orbitron', sans-serif; font-size: 8.8px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .w-cb-btn.on { background: rgba(245, 158, 11, 0.22); border-color: #F59E0B; color: #FEF3C7; }
+    .w-stat-pill {
+      background: #0E131D; border: 1px solid #1E293B; border-radius: 8px; padding: 6px 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #10B981; text-align: center;
+    }
+
+    .w-purge {
+      margin-top: auto; width: 100%; padding: 10px; border-radius: 10px;
+      border: 1.5px solid rgba(16, 185, 129, 0.85);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(0, 229, 255, 0.16));
+      color: #FFF; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.8px; cursor: pointer; text-align: center;
+    }
+    .w-purge:hover { border-color: #00E5FF; }
+    .w-foot { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #64748B; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="widget-card">
+    <div data-tauri-drag-region class="w-top">
+      <div class="w-brand" data-tauri-drag-region>
+        <div class="w-dot"></div>
+        <span>RAM GUARD v5.0</span>
+      </div>
+      <div class="w-btns">
+        <button id="w-open-hub" class="w-icon-btn" title="Open Overview">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+        <button id="w-hide" class="w-icon-btn close" title="Hide Widget">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-reactor">
+      <div class="w-pct"><span id="w-pct" style="font-size:36px;color:#FFF;">--</span><span>%</span></div>
+      <div id="w-used" class="w-used">-- / 15.2 GB Used</div>
+      <div id="w-free" class="w-free">-- GB Free</div>
+    </div>
+
+    <div class="w-bar">
+      <div id="w-bar-a" class="w-seg-a" style="width:45%"></div>
+      <div id="w-bar-s" class="w-seg-s" style="width:18%"></div>
+    </div>
+
+    <div class="w-therm-line">
+      <span id="w-cpu" style="color:#00E5FF;">--°C</span>
+      <span style="color:#334155;">|</span>
+      <span id="w-gpu" style="color:#F59E0B;">--°C</span>
+      <span style="color:#334155;">|</span>
+      <span id="w-rpm" style="color:#F1F5F9;">AUTO EC</span>
+    </div>
+
+    <div class="w-actions-row">
+      <button id="w-cb-btn" class="w-cb-btn">COOLER BOOST</button>
+      <div id="w-cd" class="w-stat-pill">ARMED 8.0G</div>
+    </div>
+
+    <button id="w-purge-btn" class="w-purge">PURGE RAM NOW</button>
+    <div id="w-inline-status" class="w-foot">250ms Live • MSI Thin A15</div>
+  </div>
+
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+    const winApi = window.__TAURI__.window || window.__TAURI__.webviewWindow;
+    const widgetWin = winApi.getCurrentWindow ? winApi.getCurrentWindow() : winApi.getCurrentWebviewWindow();
+    let latest = null;
+
+    document.querySelector('.widget-card').addEventListener('mousedown', (e) => {
+      if (!e.target.closest('button, input, a')) {
+        widgetWin.startDragging().catch(() => {});
+      }
+    });
+
+    function render(f) {
+      if (!f) return;
+      latest = f;
+      const m = f.memory;
+      const th = f.thermals;
+      document.getElementById('w-pct').textContent = m.used_pct;
+      document.getElementById('w-used').textContent = `${m.used_gb.toFixed(1)} / ${m.total_usable_gb.toFixed(1)} GB Used`;
+      document.getElementById('w-free').textContent = `${m.available_gb.toFixed(1)} GB Free Headroom`;
+      document.getElementById('w-bar-a').style.width = `${((m.used_gb / m.total_usable_gb) * 100).toFixed(1)}%`;
+      document.getElementById('w-bar-s').style.width = `${((m.standby_gb / m.total_usable_gb) * 100).toFixed(1)}%`;
+
+      document.getElementById('w-cpu').textContent = `${Math.round(th.cpu_temp_c)}°C`;
+      document.getElementById('w-gpu').textContent = `${Math.round(th.gpu_temp_c)}°C`;
+      document.getElementById('w-rpm').textContent = th.fan_rpm ? `${th.fan_rpm} RPM` : (th.cooler_boost_active ? 'MAX' : 'AUTO EC');
+
+      const cbBtn = document.getElementById('w-cb-btn');
+      cbBtn.classList.toggle('on', th.cooler_boost_active);
+      cbBtn.textContent = th.cooler_boost_active ? 'BOOST: ON' : 'COOLER BOOST';
+
+      const cdEl = document.getElementById('w-cd');
+      if (f.cooldown_remaining > 0) {
+        cdEl.textContent = `CD ${f.cooldown_remaining}s`;
+        cdEl.style.color = '#F59E0B';
+      } else {
+        cdEl.textContent = f.auto_purge_enabled ? `ARMED ${f.trigger_gb.toFixed(1)}G` : 'PAUSED';
+        cdEl.style.color = '#10B981';
+      }
+
+      if (f.last_purge) {
+        const lp = f.last_purge;
+        const freed = lp.reclaimed_mb >= 1024 ? `${(lp.reclaimed_mb/1024).toFixed(1)} GB` : `${lp.reclaimed_mb} MB`;
+        document.getElementById('w-inline-status').textContent = `Freed ${freed} (${lp.before_used_pct}%→${lp.after_used_pct}%)`;
+      }
+    }
+
+    listen('telemetry-frame', (e) => render(e.payload));
+    invoke('get_telemetry').then(render).catch(console.error);
+
+    document.getElementById('w-cb-btn').addEventListener('click', async () => {
+      const next = !(latest && latest.thermals.cooler_boost_active);
+      await invoke('set_fan_mode', { mode: next ? 'Cooler Boost' : 'Auto EC' });
+      render(await invoke('get_telemetry'));
+    });
+
+    document.getElementById('w-purge-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('w-purge-btn');
+      btn.textContent = 'PURGING...';
+      try {
+        await invoke('purge_memory', { options: null });
+        render(await invoke('get_telemetry'));
+      } finally {
+        btn.textContent = 'PURGE RAM NOW';
+      }
+    });
+
+    document.getElementById('w-open-hub').addEventListener('click', async () => {
+      const { WebviewWindow } = window.__TAURI__.webviewWindow;
+      const mainWin = await WebviewWindow.getByLabel('main');
+      if (mainWin) {
+        await mainWin.show();
+        await mainWin.setFocus();
+      }
+    });
+
+    document.getElementById('w-hide').addEventListener('click', () => widgetWin.hide());
+  </script>
+</body>
+</html>
